@@ -73,7 +73,7 @@ toast("جاري الحفظ...");try{let img;const f=$("mi").files[0];if(f){const
 const old=JSON.stringify(D);let p;if(EDIT){p=D.products.find(x=>x.id===EDIT)}else{p={id:Math.max(0,...D.products.map(x=>x.id))+1};}
 p.c=$("mc").value;p.n=n;p.p=pr;const d=$("md").value.trim();if(d)p.d=d;else delete p.d;if(img)p.img=img;
 if(!EDIT){const idx=D.products.map(x=>x.c).lastIndexOf(p.c);D.products.splice(idx+1,0,p)}
-if(await commitData((EDIT?"admin edit ":"admin add ")+p.id)){closeM();show();toast("تم الحفظ، يظهر في الموقع خلال دقيقة تقريباً")}else{D=JSON.parse(old);show();toast("فشل الحفظ")}}catch(e){toast("خطأ: "+e)}}
+if(await commitData((EDIT?"admin edit ":"admin add ")+p.id)){closeM();show();toast("تم الحفظ، يظهر في الموقع خلال 5 دقايق تقريباً")}else{D=JSON.parse(old);show();toast("فشل الحفظ")}}catch(e){toast("خطأ: "+e)}}
 async function delP(id){const p=D.products.find(x=>x.id===id);if(!confirm("حذف "+p.n+"؟"))return;const old=JSON.stringify(D);D.products=D.products.filter(x=>x.id!==id);if(await commitData("admin delete "+id)){show();toast("تم الحذف")}else{D=JSON.parse(old);show();toast("فشل الحذف")}}
 async function addCat(){const n=(prompt("اسم القسم الجديد")||"").trim();if(!n)return;if(D.categories.some(c=>c.name===n))return toast("القسم موجود");const e=(prompt("إيموجي للقسم (اختياري)","📦")||"📦").trim();const old=JSON.stringify(D);D.categories.push({name:n,emoji:e});if(await commitData("admin add category")){fillCats();show();toast("تم إضافة القسم")}else{D=JSON.parse(old);toast("فشل")}}
 init();$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
