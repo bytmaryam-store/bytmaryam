@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com; img-src https://raw.githubusercontent.com data: blob:; base-uri 'none'; form-action 'none'">
 <title>إدارة المنتجات | بيت لامع</title>
 <style>
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f4fafb;color:#1d2b2e}
@@ -46,18 +46,18 @@ const b64=u=>{let s="";u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const enc=s=>btoa(unescape(encodeURIComponent(s)));
 const dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
-async function key(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function key(pw,salt,it){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:it||250000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 async function gh(path,opt={}){const r=await fetch(API+path,{...opt,headers:{Authorization:"Bearer "+TOK,Accept:"application/vnd.github+json",...(opt.headers||{})}});return r}
 async function keyFile(){const r=await fetch(RAW+"admin-key.json?t="+Date.now(),{cache:"no-store"});return r.ok?await r.json():null}
 async function init(){const k=await keyFile();if(!k){$("login").style.display="none";$("setup").style.display="block"}}
 async function doSetup(){try{const t=(location.hash.match(/t=([^&]+)/)||[])[1];if(!t||!$("spw").value)return toast("ناقص بيانات");TOK=t;history.replaceState(null,"",location.pathname);
-const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await key($("spw").value,salt);
+const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await key($("spw").value,salt,600000);
 const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(TOK)));
-const body=JSON.stringify({s:b64(salt),iv:b64(iv),c:b64(c)});
+const body=JSON.stringify({s:b64(salt),iv:b64(iv),c:b64(c),i:600000});
 const r=await gh("admin-key.json",{method:"PUT",body:JSON.stringify({message:"admin setup",content:enc(body)})});
 toast(r.ok?"تم الإعداد، ارجع للصفحة وادخل":"فشل: "+r.status);if(r.ok){$("setup").innerHTML="<h3>تم الإعداد</h3>"}}catch(e){toast("خطأ: "+e)}}
 async function doLogin(){$("lerr").textContent="";try{const k=await keyFile();if(!k)return init();
-const key0=await key($("pw").value,unb64(k.s));let t;try{t=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(k.iv)},key0,unb64(k.c)))}catch(e){$("lerr").textContent="كلمة السر غلط";return}
+const key0=await key($("pw").value,unb64(k.s),k.i);let t;try{t=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(k.iv)},key0,unb64(k.c)))}catch(e){$("lerr").textContent="كلمة السر غلط";return}
 TOK=t;$("pw").value="";await loadData();$("login").style.display="none";$("app").style.display="block"}catch(e){$("lerr").textContent="خطأ: "+e}}
 async function loadData(){const r=await gh("products.json?ref=main&t="+Date.now());if(!r.ok)throw new Error("load "+r.status);const j=await r.json();SHA=j.sha;D=JSON.parse(dec(j.content));fillCats();show()}
 function fillCats(){const o=D.categories.map(c=>`<option>${esc(c.name)}</option>`).join("");$("mc").innerHTML=o;const v=$("fc").value;$("fc").innerHTML="<option value=''>كل الأقسام</option>"+o;$("fc").value=v}
