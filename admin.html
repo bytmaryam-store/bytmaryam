@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>إدارة المنتجات | بيت لامع</title>
+<style>
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f4fafb;color:#1d2b2e}
+header{background:#0e7c86;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:20px}
+.w{max-width:1100px;margin:auto;padding:16px}
+input,select,textarea{width:100%;padding:10px;margin:4px 0;border:1px solid #ccc;border-radius:8px;font-size:15px;font-family:inherit;box-sizing:border-box}
+button{border:0;border-radius:8px;padding:9px 14px;font-size:14px;font-family:inherit;cursor:pointer;background:#0e7c86;color:#fff}
+button.s{background:#eee;color:#222}button.d{background:#c0392b}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+th,td{padding:8px;border-bottom:1px solid #eee;text-align:right;font-size:14px;vertical-align:middle}
+th{background:#dff1f3}
+td img{width:46px;height:46px;object-fit:cover;border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1;min-width:140px}
+#msg{position:fixed;bottom:14px;left:14px;background:#222;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:30}
+#mod{position:fixed;inset:0;background:#0007;display:none;z-index:20;overflow:auto}
+#mod .b{background:#fff;max-width:480px;margin:30px auto;padding:18px;border-radius:12px}
+.box{max-width:360px;margin:60px auto;background:#fff;padding:22px;border-radius:12px}
+small{color:#666}
+</style></head><body>
+<header><h1>إدارة منتجات بيت لامع</h1><a href="index.html" style="color:#f5b301">الموقع</a></header>
+<div id="login" class="box"><h3>دخول الإدارة</h3><input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password"><button onclick="doLogin()" style="width:100%">دخول</button><p id="lerr" style="color:#c0392b"></p></div>
+<div id="setup" class="box" style="display:none"><h3>إعداد أول مرة</h3><input id="spw" type="password" placeholder="كلمة السر الجديدة"><button onclick="doSetup()" style="width:100%">حفظ</button></div>
+<div id="app" class="w" style="display:none">
+<div class="row"><input id="fq" placeholder="بحث بالاسم" oninput="show()"><select id="fc" onchange="show()"></select><button onclick="openM()">+ إضافة منتج</button><button class="s" onclick="addCat()">+ قسم جديد</button></div>
+<small id="cntl"></small>
+<table><thead><tr><th>صورة</th><th>الاسم</th><th>القسم</th><th>السعر</th><th>تفاصيل</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+</div>
+<div id="mod"><div class="b"><h3 id="mt"></h3>
+<label>القسم</label><select id="mc"></select>
+<label>اسم المنتج</label><input id="mn">
+<label>السعر (جنيه)</label><input id="mp" type="number" inputmode="decimal" min="0">
+<label>تفاصيل (اختياري)</label><textarea id="md" rows="3"></textarea>
+<label>صورة (اختياري)</label><input id="mi" type="file" accept="image/*"><small id="mih"></small>
+<div class="row"><button onclick="saveP()">حفظ</button><button class="s" onclick="closeM()">إلغاء</button></div></div></div>
+<div id="msg"></div>
+<script>
+const REPO="bytmaryam-store/bytmaryam",API="https://api.github.com/repos/"+REPO+"/contents/",RAW="https://raw.githubusercontent.com/"+REPO+"/main/";
+let TOK="",D=null,SHA="",EDIT=null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function toast(t){const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display="none",4000)}
+const b64=u=>{let s="";u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const enc=s=>btoa(unescape(encodeURIComponent(s)));
+const dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+async function key(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function gh(path,opt={}){const r=await fetch(API+path,{...opt,headers:{Authorization:"Bearer "+TOK,Accept:"application/vnd.github+json",...(opt.headers||{})}});return r}
+async function keyFile(){const r=await fetch(RAW+"admin-key.json?t="+Date.now(),{cache:"no-store"});return r.ok?await r.json():null}
+async function init(){const k=await keyFile();if(!k){$("login").style.display="none";$("setup").style.display="block"}}
+async function doSetup(){try{const t=(location.hash.match(/t=([^&]+)/)||[])[1];if(!t||!$("spw").value)return toast("ناقص بيانات");TOK=t;history.replaceState(null,"",location.pathname);
+const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await key($("spw").value,salt);
+const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(TOK)));
+const body=JSON.stringify({s:b64(salt),iv:b64(iv),c:b64(c)});
+const r=await gh("admin-key.json",{method:"PUT",body:JSON.stringify({message:"admin setup",content:enc(body)})});
+toast(r.ok?"تم الإعداد، ارجع للصفحة وادخل":"فشل: "+r.status);if(r.ok){$("setup").innerHTML="<h3>تم الإعداد</h3>"}}catch(e){toast("خطأ: "+e)}}
+async function doLogin(){$("lerr").textContent="";try{const k=await keyFile();if(!k)return init();
+const key0=await key($("pw").value,unb64(k.s));let t;try{t=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(k.iv)},key0,unb64(k.c)))}catch(e){$("lerr").textContent="كلمة السر غلط";return}
+TOK=t;$("pw").value="";await loadData();$("login").style.display="none";$("app").style.display="block"}catch(e){$("lerr").textContent="خطأ: "+e}}
+async function loadData(){const r=await gh("products.json?ref=main&t="+Date.now());if(!r.ok)throw new Error("load "+r.status);const j=await r.json();SHA=j.sha;D=JSON.parse(dec(j.content));fillCats();show()}
+function fillCats(){const o=D.categories.map(c=>`<option>${esc(c.name)}</option>`).join("");$("mc").innerHTML=o;const v=$("fc").value;$("fc").innerHTML="<option value=''>كل الأقسام</option>"+o;$("fc").value=v}
+function show(){const q=$("fq").value.trim(),c=$("fc").value;const L=D.products.filter(p=>(!c||p.c===c)&&(!q||p.n.includes(q)));
+$("cntl").textContent=L.length+" منتج";
+$("tb").innerHTML=L.map(p=>`<tr><td>${p.img?`<img src="${RAW+esc(p.img)}">`:""}</td><td>${esc(p.n)}</td><td>${esc(p.c)}</td><td>${p.p}</td><td>${esc(p.d||"")}</td><td style="white-space:nowrap"><button class="s" onclick="openM(${p.id})">تعديل</button> <button class="d" onclick="delP(${p.id})">حذف</button></td></tr>`).join("")}
+async function commitData(msg){for(let i=0;i<2;i++){const r=await gh("products.json",{method:"PUT",body:JSON.stringify({message:msg,content:enc(JSON.stringify(D,null,1)),sha:SHA,branch:"main"})});if(r.ok){SHA=(await r.json()).content.sha;return true}if(r.status===409||r.status===422){const mine=D;await loadData();/* remote changed: reapply not supported */D=mine}else break}return false}
+function openM(id){EDIT=id||null;const p=id?D.products.find(x=>x.id===id):null;$("mt").textContent=p?"تعديل منتج":"إضافة منتج";$("mc").value=p?p.c:($("fc").value||D.categories[0].name);$("mn").value=p?p.n:"";$("mp").value=p?p.p:"";$("md").value=p?(p.d||""):"";$("mi").value="";$("mih").textContent=p&&p.img?"فيه صورة حالياً، اختار ملف جديد لتغييرها":"";$("mod").style.display="block"}
+function closeM(){$("mod").style.display="none"}
+async function resize(f){const u=URL.createObjectURL(f);const im=await new Promise((o,e)=>{const i=new Image();i.onload=()=>o(i);i.onerror=e;i.src=u});const s=Math.min(1,700/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL("image/jpeg",.82).split(",")[1]}
+async function saveP(){const n=$("mn").value.trim(),pr=parseFloat($("mp").value);if(!n||isNaN(pr)||pr<0)return toast("اكتب الاسم والسعر");
+toast("جاري الحفظ...");try{let img;const f=$("mi").files[0];if(f){const data=await resize(f);const path="images/"+Date.now()+".jpg";const r=await gh(path,{method:"PUT",body:JSON.stringify({message:"admin image",content:data,branch:"main"})});if(!r.ok)return toast("فشل رفع الصورة "+r.status);img=path}
+const old=JSON.stringify(D);let p;if(EDIT){p=D.products.find(x=>x.id===EDIT)}else{p={id:Math.max(0,...D.products.map(x=>x.id))+1};}
+p.c=$("mc").value;p.n=n;p.p=pr;const d=$("md").value.trim();if(d)p.d=d;else delete p.d;if(img)p.img=img;
+if(!EDIT){const idx=D.products.map(x=>x.c).lastIndexOf(p.c);D.products.splice(idx+1,0,p)}
+if(await commitData((EDIT?"admin edit ":"admin add ")+p.id)){closeM();show();toast("تم الحفظ، يظهر في الموقع خلال دقيقة تقريباً")}else{D=JSON.parse(old);show();toast("فشل الحفظ")}}catch(e){toast("خطأ: "+e)}}
+async function delP(id){const p=D.products.find(x=>x.id===id);if(!confirm("حذف "+p.n+"؟"))return;const old=JSON.stringify(D);D.products=D.products.filter(x=>x.id!==id);if(await commitData("admin delete "+id)){show();toast("تم الحذف")}else{D=JSON.parse(old);show();toast("فشل الحذف")}}
+async function addCat(){const n=(prompt("اسم القسم الجديد")||"").trim();if(!n)return;if(D.categories.some(c=>c.name===n))return toast("القسم موجود");const e=(prompt("إيموجي للقسم (اختياري)","📦")||"📦").trim();const old=JSON.stringify(D);D.categories.push({name:n,emoji:e});if(await commitData("admin add category")){fillCats();show();toast("تم إضافة القسم")}else{D=JSON.parse(old);toast("فشل")}}
+init();$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
+</script></body></html>
