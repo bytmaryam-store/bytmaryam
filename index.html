@@ -77,6 +77,29 @@ footer b{color:#fff;font-size:18px;display:block}
 .tot{display:flex;justify-content:space-between;font-size:17px;font-weight:800;padding:12px 0}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:16px}.how{grid-template-columns:repeat(3,1fr)}.hero h2{font-size:34px}.hero{padding:48px 20px 64px}.bd h4{font-size:16px}#cart .box{bottom:auto;top:50%;transform:translateY(-50%);border-radius:20px}}
 @media(min-width:960px){.grid{grid-template-columns:repeat(4,1fr)}}
+#pm{position:fixed;inset:0;z-index:60;background:#fff;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+#pm.on{display:block}
+#pm .x{position:fixed;top:12px;inset-inline-start:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:#fffe;box-shadow:0 2px 10px #0003;font-size:26px;line-height:1;cursor:pointer;color:#222}
+#pm .pw{max-width:980px;margin:auto;display:flex;flex-direction:column;min-height:100%}
+#pm .pimg{position:relative;aspect-ratio:1/1;max-height:62vh;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+#pm .pimg svg{width:34%;height:34%}
+#pm .pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#eef0f3}
+#pm .pinfo{padding:18px 18px 110px;flex:1}
+#pm .pcat{display:inline-block;background:var(--ml);color:var(--m);font-size:13px;font-weight:700;border-radius:20px;padding:4px 12px;margin-bottom:10px}
+#pm h2{margin:0 0 8px;font-size:22px;font-weight:800;line-height:1.5}
+#pm .pp{font-size:28px;font-weight:800;color:var(--m)}#pm .pp small{font-size:15px;margin-inline-start:4px}
+#pm .pd{color:#444;font-size:15.5px;line-height:1.8;margin:10px 0 0;white-space:pre-line}
+#pm .pbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:2}
+#pm .pbar .act{margin:0 auto;max-width:560px}
+#pm .pbar .add,#pm .pbar .qty{padding-top:12px;padding-bottom:12px}
+#pm .pbar .qty{padding:4px}
+#pm .pbar .ask{width:52px;flex-basis:52px;height:50px}
+@media(min-width:760px){#pm{background:#0009;display:none;align-items:center;justify-content:center;overflow:hidden}#pm.on{display:flex}
+#pm .pw{background:#fff;border-radius:22px;flex-direction:row;min-height:0;width:min(900px,92vw);max-height:88vh;overflow:hidden;position:relative}
+#pm .pimg{aspect-ratio:auto;max-height:none;flex:1 1 50%;min-height:420px}
+#pm .pinfo{flex:1 1 50%;padding:34px 28px 28px;overflow:auto;display:flex;flex-direction:column}
+#pm .pbar{position:static;border:0;padding:20px 0 0;margin-top:auto}
+#pm .x{position:absolute}}
 </style></head>
 <body>
 <header><h1 class="logo">بيت <span>لامع</span></h1><button class="cartbtn" onclick="openCart()" aria-label="السلة">السلة <b id="cnt">0</b></button></header>
@@ -97,6 +120,9 @@ footer b{color:#fff;font-size:18px;display:block}
 <button class="go" onclick="send()">ابعت الطلب على واتساب</button>
 <button class="more" onclick="closeCart()">كمّل تسوق</button>
 </div></div>
+<div id="pm" onclick="if(event.target===this)closeP()"><div class="pw"><button class="x" onclick="closeP()" aria-label="إغلاق">×</button>
+<div class="pimg" id="pimg"></div><div class="pinfo"><span class="pcat" id="pcat"></span><h2 id="pn"></h2><div class="pp" id="ppr"></div><p class="pd" id="pdesc"></p>
+<div class="pbar"><div class="act"><span id="pa" style="display:flex;flex:1"></span><a class="ask" id="pask" target="_blank" aria-label="اسأل على واتساب" href="#"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg></a></div></div></div></div></div>
 <script>
 const WA="201113108406",RAW="https://raw.githubusercontent.com/bytmaryam-store/bytmaryam/main/";
 let CATS=[],P=[];
@@ -116,9 +142,9 @@ CATS=d.categories.map(c=>c.name);P=d.products;chips();draw();render()}
 function chips(){document.getElementById("chips").innerHTML=["الكل",...CATS].map(c=>`<button class="chip${c===F?" on":""}" onclick="F=this.dataset.c;chips();draw();window.scrollTo({top:document.querySelector('.hero').offsetHeight-10,behavior:'smooth'})" data-c="${esc(c)}">${esc(c)}</button>`).join("")}
 function act(id){const n=C[id]||0;return n?`<div class="qty"><button onclick="chg(${id},1)">+</button><span>${n}</span><button onclick="chg(${id},-1)">−</button></div>`:`<button class="add" onclick="add(${id})">أضف للسلة</button>`}
 function draw(){const t=q.value.trim();let h="";CATS.forEach(c=>{if(F!=="الكل"&&F!==c)return;const L=P.filter(x=>x.c===c&&(!t||x.n.includes(t)||(x.d||"").includes(t)));if(!L.length)return;const k=kind(c),th=TH[k];
-h+=`<div class="sec"><div class="ic" style="background:${th[0]}">${svg(k,th[1])}</div><h3>${esc(c)}</h3><small>${L.length} منتج</small></div><div class="grid">`+L.map(x=>`<div class="card"><div class="ph" style="background:linear-gradient(145deg,${th[0]},#fff)">${svg(k,th[1])}${x.img?`<img loading="lazy" src="${RAW+esc(x.img)}" alt="" onerror="this.remove()">`:""}</div><div class="bd"><h4>${esc(x.n)}</h4>${x.d?`<p class="note">${esc(x.d)}</p>`:""}<div class="pr">${x.p}<small>ج</small></div><div class="act"><span id="a${x.id}" style="display:flex;flex:1">${act(x.id)}</span><a class="ask" target="_blank" aria-label="اسأل على واتساب" href="https://wa.me/${WA}?text=${encodeURIComponent("عايز أسأل عن "+x.n)}"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg></a></div></div></div>`).join("")+"</div>"});
+h+=`<div class="sec"><div class="ic" style="background:${th[0]}">${svg(k,th[1])}</div><h3>${esc(c)}</h3><small>${L.length} منتج</small></div><div class="grid">`+L.map(x=>`<div class="card"><div class="ph" onclick="openP(${x.id})" style="cursor:pointer;background:linear-gradient(145deg,${th[0]},#fff)">${svg(k,th[1])}${x.img?`<img loading="lazy" src="${RAW+esc(x.img)}" alt="" onerror="this.remove()">`:""}</div><div class="bd"><h4 onclick="openP(${x.id})" style="cursor:pointer">${esc(x.n)}</h4>${x.d?`<p class="note">${esc(x.d)}</p>`:""}<div class="pr">${x.p}<small>ج</small></div><div class="act"><span id="a${x.id}" style="display:flex;flex:1">${act(x.id)}</span><a class="ask" target="_blank" aria-label="اسأل على واتساب" href="https://wa.me/${WA}?text=${encodeURIComponent("عايز أسأل عن "+x.n)}"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg></a></div></div></div>`).join("")+"</div>"});
 document.getElementById("products").innerHTML=h||'<div class="empty">مفيش منتجات مطابقة</div>'}
-function save(i){localStorage.setItem("bl2",JSON.stringify(C));const e=document.getElementById("a"+i);if(e)e.innerHTML=act(i);render()}
+function save(i){localStorage.setItem("bl2",JSON.stringify(C));const e=document.getElementById("a"+i);if(e)e.innerHTML=act(i);const pe=document.getElementById("pa");if(pe&&PID===i)pe.innerHTML=act(i);render()}
 function add(i){C[i]=(C[i]||0)+1;save(i)}
 function chg(i,d){C[i]=(C[i]||0)+d;if(C[i]<=0)delete C[i];save(i)}
 function sub(){return P.reduce((s,x)=>s+(C[x.id]||0)*x.p,0)}
@@ -129,6 +155,17 @@ function openCart(){cart.style.display="block"}function closeCart(){cart.style.d
 function send(){if(!P.some(x=>C[x.id]))return alert("السلة فاضية");if(!nm.value||!ph.value||!ad.value)return alert("اكتب الاسم والتليفون والعنوان");
 let m="طلب جديد من موقع بيت لامع:\n"+P.filter(x=>C[x.id]).map(x=>`- ${x.n} × ${C[x.id]} = ${x.p*C[x.id]} ج`).join("\n")+`\nإجمالي المنتجات: ${sub()} ج\nالاسم: ${nm.value}\nالتليفون: ${ph.value}\nالعنوان: ${ad.value}`;
 window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank")}
+let PID=0,PH=false;
+function openP(id){const x=P.find(y=>y.id===id);if(!x)return;PID=id;const k=kind(x.c),th=TH[k];
+pimg.style.background="linear-gradient(145deg,"+th[0]+",#fff)";pimg.innerHTML=svg(k,th[1])+(x.img?`<img src="${RAW+esc(x.img)}" alt="${esc(x.n)}" onerror="this.remove()">`:"");
+pcat.textContent=x.c;pn.textContent=x.n;ppr.innerHTML=x.p+"<small>ج</small>";pdesc.textContent=x.d||"";pdesc.style.display=x.d?"block":"none";
+pa.innerHTML=act(id);pask.href="https://wa.me/"+WA+"?text="+encodeURIComponent("عايز أسأل عن "+x.n);
+pm.classList.add("on");pm.scrollTop=0;document.body.style.overflow="hidden";if(!PH){history.pushState({p:1},"");PH=true}}
+function closeP(){if(!pm.classList.contains("on"))return;if(PH){history.back()}else hideP()}
+function hideP(){pm.classList.remove("on");document.body.style.overflow="";PID=0;PH=false}
+addEventListener("popstate",()=>{if(pm.classList.contains("on")){PH=false;hideP()}});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeP()});
+let TY=null;pimg.addEventListener("touchstart",e=>{TY=e.touches[0].clientY},{passive:true});pimg.addEventListener("touchend",e=>{if(TY!==null&&e.changedTouches[0].clientY-TY>90)closeP();TY=null},{passive:true});
 load();
 </script>
 </body></html>
