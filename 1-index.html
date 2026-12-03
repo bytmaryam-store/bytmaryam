@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بيت لامع | منظفات وعطور ومعطرات</title>
+<style>
+:root{--m:#0e7c86;--d:#0a5a62;--a:#f5b301;--bg:#f4fafb;--t:#1d2b2e}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{background:var(--m);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:24px}header h1 span{color:var(--a)}
+.cartbtn{background:var(--a);color:#222;border:0;border-radius:22px;padding:8px 16px;font-size:16px;font-weight:bold;cursor:pointer}
+.hero{background:linear-gradient(135deg,var(--d),var(--m));color:#fff;text-align:center;padding:44px 20px}
+.hero h2{font-size:30px;margin:0 0 10px}.hero p{font-size:18px;margin:0 0 18px}
+.offer{display:inline-block;background:var(--a);color:#222;padding:10px 22px;border-radius:10px;font-weight:bold;font-size:18px}
+.wrap{max-width:1000px;margin:auto;padding:24px 16px}
+h3.sec{font-size:24px;color:var(--d);border-right:6px solid var(--a);padding-right:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001;display:flex;flex-direction:column}
+.img{height:130px;border-radius:10px;background:#dff1f3;display:flex;align-items:center;justify-content:center;font-size:56px}
+.card h4{margin:10px 0 4px;font-size:18px}.card small{color:#5b6b6e;line-height:1.6}
+.price{font-size:20px;color:var(--d);font-weight:bold;margin:8px 0}.price s{color:#999;font-size:14px;margin-right:6px}
+.btn{border:0;border-radius:10px;padding:10px;font-size:16px;cursor:pointer;font-weight:bold;margin-top:6px}
+.add{background:var(--m);color:#fff}.wa{background:#25d366;color:#fff;text-decoration:none;text-align:center}
+details{margin-top:6px;font-size:14px;color:#444}
+#cart{position:fixed;inset:0;background:#0007;display:none;z-index:10}
+#cart .box{background:#fff;max-width:440px;margin:30px auto;border-radius:14px;padding:18px;max-height:90vh;overflow:auto}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee}
+.row button{width:28px;height:28px;border-radius:50%;border:1px solid #ccc;background:#fff;cursor:pointer}
+input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;font-family:inherit}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.how div{background:#fff;padding:16px;border-radius:12px;text-align:center}
+footer{background:var(--d);color:#fff;text-align:center;padding:22px;margin-top:30px}
+.float{position:fixed;left:16px;bottom:16px;background:#25d366;color:#fff;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;text-decoration:none;box-shadow:0 3px 10px #0004}
+</style>
+</head>
+<body>
+<header><h1>بيت <span>لامع</span></h1><button class="cartbtn" onclick="openCart()">🛒 السلة (<span id="cnt">0</span>)</button></header>
+<section class="hero">
+<h2>نضافة بيتك تبدأ من هنا ✨</h2>
+<p>منظفات وعطور ومعطرات جو بأسعار حلوة، والدفع عند الاستلام</p>
+<div class="offer">🎁 عرض الافتتاح: خصم 10% على أول طلب</div>
+</section>
+<main class="wrap">
+<h3 class="sec">المنتجات</h3>
+<div class="grid" id="products"></div>
+<h3 class="sec" style="margin-top:34px">إزاي تطلب؟</h3>
+<div class="how"><div>1️⃣<br>اختار المنتجات وضيفها للسلة</div><div>2️⃣<br>اكتب اسمك وعنوانك ورقم تليفونك</div><div>3️⃣<br>هنكلمك على واتساب نأكد الطلب</div><div>4️⃣<br>استلم وادفع كاش عند الباب 💵</div></div>
+</main>
+<footer><p>بيت لامع، موزع معتمد</p><p>للطلب والاستفسار: واتساب 01113108406</p><small>الصور والأسعار الحالية تجريبية</small></footer>
+<a class="float" href="https://wa.me/201113108406" target="_blank">💬</a>
+<div id="cart" onclick="if(event.target===this)closeCart()"><div class="box">
+<h3 style="margin-top:0">سلة المشتريات</h3><div id="items"></div>
+<div class="row"><b>الإجمالي</b><b id="tot">0</b></div>
+<div class="row"><span>رسوم التوصيل (تجريبي)</span><span id="ship"></span></div>
+<input id="nm" placeholder="الاسم"><input id="ph" placeholder="رقم التليفون" inputmode="tel"><input id="ad" placeholder="العنوان بالتفصيل">
+<button class="btn add" style="width:100%" onclick="send()">ابعت الطلب على واتساب (الدفع كاش عند الاستلام)</button>
+<button class="btn" style="width:100%;background:#eee" onclick="closeCart()">كمّل تسوق</button>
+</div></div>
+<script>
+const WA="201113108406",SHIP=30,DISC=0.10;
+const P=[
+{id:1,n:"سائل جلي ليمون",e:"🍋",d:"1 لتر",o:55,p:45,u:"ضع كمية صغيرة على الإسفنجة، افرك الأطباق ثم اشطف بالماء."},
+{id:2,n:"منظف أرضيات بالصنوبر",e:"🌲",d:"2 لتر",o:85,p:70,u:"ملعقتين كبار في لتر ماء دافئ، امسح الأرضية، ولا تحتاج شطف."},
+{id:3,n:"مزيل دهون المطبخ",e:"🍳",d:"750 مل",o:70,p:60,u:"رش على السطح، اتركه دقيقة، ثم امسح بقماشة مبللة."},
+{id:4,n:"منظف حمامات",e:"🚿",d:"750 مل",o:65,p:55,u:"رش على البلاط والأحواض، اتركه 5 دقائق، افرك ثم اشطف."},
+{id:5,n:"مسحوق غسيل أتوماتيك",e:"🧺",d:"3 كجم",o:190,p:165,u:"كوب واحد لحمولة متوسطة. للأقمشة الملونة استخدم ماء بارد."},
+{id:6,n:"معطر جو لافندر",e:"💜",d:"300 مل",o:60,p:50,u:"رش في الهواء بعيدًا عن الأثاث والعيون."},
+{id:7,n:"عطر ملابس",e:"👕",d:"250 مل",o:75,p:65,u:"رش من مسافة 20 سم على الملابس الجافة."},
+{id:8,n:"كلور مبيض",e:"🧴",d:"1 لتر",o:35,p:30,u:"يخفف بالماء قبل الاستخدام. لا يخلط مع منتجات تانية. بعيد عن الأطفال."}];
+let C=JSON.parse(localStorage.getItem("bl")||"{}");
+document.getElementById("products").innerHTML=P.map(x=>`<div class="card"><div class="img">${x.e}</div><h4>${x.n}</h4><small>${x.d}</small><div class="price">${x.p} ج.م <s>${x.o}</s></div><button class="btn add" onclick="add(${x.id})">أضف للسلة</button><a class="btn wa" target="_blank" href="https://wa.me/${WA}?text=${encodeURIComponent('عايز أسأل عن '+x.n)}">اسأل على واتساب</a><details><summary>طريقة الاستخدام</summary>${x.u}</details></div>`).join("");
+function save(){localStorage.setItem("bl",JSON.stringify(C));render()}
+function add(i){C[i]=(C[i]||0)+1;save()}
+function chg(i,d){C[i]=(C[i]||0)+d;if(C[i]<=0)delete C[i];save()}
+function sub(){return P.reduce((s,x)=>s+(C[x.id]||0)*x.p,0)}
+function render(){const n=Object.values(C).reduce((a,b)=>a+b,0);cnt.textContent=n;
+items.innerHTML=n?P.filter(x=>C[x.id]).map(x=>`<div class="row"><span>${x.n}<br><small>${x.p} ج.م</small></span><span><button onclick="chg(${x.id},1)">+</button> ${C[x.id]} <button onclick="chg(${x.id},-1)">−</button></span></div>`).join(""):"<p>السلة فاضية</p>";
+const s=sub(),d=Math.round(s*DISC);tot.textContent=(s-d+(n?SHIP:0))+" ج.م"+(d?" (بعد خصم "+d+")":"");ship.textContent=SHIP+" ج.م"}
+function openCart(){cart.style.display="block"}function closeCart(){cart.style.display="none"}
+function send(){if(!Object.keys(C).length)return alert("السلة فاضية");if(!nm.value||!ph.value||!ad.value)return alert("اكتب الاسم والتليفون والعنوان");
+const s=sub(),d=Math.round(s*DISC);let m="طلب جديد من موقع بيت لامع:\n"+P.filter(x=>C[x.id]).map(x=>`- ${x.n} × ${C[x.id]} = ${x.p*C[x.id]} ج.م`).join("\n")+`\nخصم الافتتاح: ${d} ج.م\nالتوصيل: ${SHIP} ج.م\nالإجمالي: ${s-d+SHIP} ج.م (كاش عند الاستلام)\nالاسم: ${nm.value}\nالتليفون: ${ph.value}\nالعنوان: ${ad.value}`;
+window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank")}
+render();
+</script>
+</body></html>
