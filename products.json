@@ -599,6 +599,6 @@
   }
  ],
  "settings": {
-  "showPrices": false
+  "showPrices": true
  }
 }
