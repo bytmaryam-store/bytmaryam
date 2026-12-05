@@ -27,6 +27,14 @@ td img{width:46px;height:46px;object-fit:cover;border-radius:6px}
 #mod .b{background:#fff;max-width:480px;margin:30px auto;padding:18px;border-radius:12px}
 .box{max-width:360px;margin:60px auto;background:#fff;padding:22px;border-radius:12px}
 small{color:#666}
+.rvwrap{margin-top:8px}
+.rvi{background:#fff;border:1px solid #e3ecee;border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.rvh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rvh b{font-size:14px}
+.rvh .st{color:#e9a825;font-size:12.5px;letter-spacing:1px}
+.rvh small{color:#6b7b7e;font-size:12px;margin-inline-start:auto}
+.rvh button{background:#c0392b;padding:6px 12px;font-size:13px}
+.rvi p{margin:6px 0 0;font-size:13.5px;color:#3c4a4d;line-height:1.7;white-space:pre-wrap}
 .ph{display:none}
 @media(max-width:760px){
 header{padding:10px 12px;gap:6px}
@@ -70,6 +78,9 @@ td.acts button{flex:1;padding:12px 0}
 <button id="inst" class="s" style="display:none;width:100%;margin:0 0 10px" onclick="doInstall()">📲 ثبّت صفحة الإدارة على الهاتف</button>
 <small id="cntl"></small>
 <table><thead><tr><th>صورة</th><th>الاسم</th><th>القسم</th><th>السعر</th><th>تفاصيل</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+<h3 style="margin:24px 0 4px;font-size:18px">آراء العملاء <small id="rvcnt"></small> <button class="s" style="padding:6px 10px;font-size:13px" onclick="loadRevs()">تحديث</button></h3>
+<small>أي رأي تحذفه بيختفي من الموقع خلال ٥ دقايق تقريباً.</small>
+<div class="rvwrap" id="rvlist"></div>
 </div>
 <div id="mod"><div class="b"><h3 id="mt"></h3>
 <label>القسم</label><select id="mc"></select>
@@ -81,7 +92,7 @@ td.acts button{flex:1;padding:12px 0}
 <div id="msg"></div>
 <script>
 const REPO="bytmaryam-store/bytmaryam",API="https://api.github.com/repos/"+REPO+"/contents/",RAW="https://raw.githubusercontent.com/"+REPO+"/main/";
-let TOK="",D=null,SHA="",EDIT=null;
+let TOK="",D=null,SHA="",EDIT=null,R={reviews:[]};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 function toast(t){const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display="none",4000)}
@@ -101,7 +112,7 @@ const r=await gh("admin-key.json",{method:"PUT",body:JSON.stringify({message:"ad
 toast(r.ok?"تم الإعداد، ارجع للصفحة وادخل":"فشل: "+r.status);if(r.ok){$("setup").innerHTML="<h3>تم الإعداد</h3>"}}catch(e){toast("خطأ: "+e)}}
 async function doLogin(){$("lerr").textContent="";try{const k=await keyFile();if(!k)return init();
 const key0=await key($("pw").value,unb64(k.s),k.i);let t;try{t=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(k.iv)},key0,unb64(k.c)))}catch(e){$("lerr").textContent="كلمة السر غلط";return}
-TOK=t;$("pw").value="";await loadData();$("login").style.display="none";$("app").style.display="block"}catch(e){$("lerr").textContent="خطأ: "+e}}
+TOK=t;$("pw").value="";await loadData();loadRevs();$("login").style.display="none";$("app").style.display="block"}catch(e){$("lerr").textContent="خطأ: "+e}}
 async function loadData(){const r=await gh("products.json?ref=main&t="+Date.now());if(!r.ok)throw new Error("load "+r.status);const j=await r.json();SHA=j.sha;D=JSON.parse(dec(j.content));$("sp").checked=!(D.settings&&D.settings.showPrices===false);fillCats();show()}
 function fillCats(){const o=D.categories.map(c=>`<option>${esc(c.name)}</option>`).join("");$("mc").innerHTML=o;const v=$("fc").value;$("fc").innerHTML="<option value=''>كل الأقسام</option>"+o;$("fc").value=v}
 function show(){const q=$("fq").value.trim(),c=$("fc").value;const L=D.products.filter(p=>(!c||p.c===c)&&(!q||p.n.includes(q)));
@@ -123,5 +134,10 @@ async function addCat(){const n=(prompt("اسم القسم الجديد")||"").t
 let IP=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();IP=e;const b=$("inst");if(b)b.style.display="block"});addEventListener("appinstalled",()=>{const b=$("inst");if(b)b.style.display="none";toast("تم تثبيت صفحة الإدارة")});
 async function doInstall(){const b=$("inst");if(!IP){toast("افتح قائمة المتصفح واختار «إضافة إلى الشاشة الرئيسية»");return}IP.prompt();let r=null;try{r=await IP.userChoice}catch(e){}IP=null;if(b)b.style.display="none";toast(r&&r.outcome==="accepted"?"تم التثبيت":"لم يتم التثبيت")}
 if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("admin-sw.js",{scope:"./admin.html"}).catch(()=>{})})}
+
+function rstars(n){n=Math.max(0,Math.min(5,Math.round(n||0)));return "★★★★★".slice(0,n)}
+async function loadRevs(){const el=$("rvlist");if(el)el.innerHTML="<small>جاري التحميل...</small>";try{const r=await gh("reviews.json?ref=main&t="+Date.now());if(!r.ok){if(el)el.innerHTML="<small>تعذر تحميل الآراء</small>";return}const j=await r.json();let d={reviews:[]};try{d=JSON.parse(dec(j.content))}catch(e){}if(!d||!Array.isArray(d.reviews))d={reviews:[]};R=d;showRevs()}catch(e){if(el)el.innerHTML="<small>تعذر تحميل الآراء</small>"}}
+function showRevs(){const L=R.reviews;$("rvcnt").textContent="("+L.length+")";$("rvlist").innerHTML=L.length?L.map(x=>`<div class="rvi"><div class="rvh"><b>${esc(x.name)}</b><span class="st">${rstars(x.rating)}</span><small>${esc((x.ts||"").slice(0,10))}</small><button onclick="delRev('${esc(x.id)}')">حذف</button></div><p>${esc(x.text)}</p></div>`).join(""):"<small>مفيش آراء لسه</small>"}
+async function delRev(id){if(!confirm("حذف الرأي ده؟"))return;for(let i=0;i<3;i++){const g=await gh("reviews.json?ref=main&t="+Date.now());if(!g.ok)break;const j=await g.json();let d={reviews:[]};try{d=JSON.parse(dec(j.content))}catch(e){}if(!d||!Array.isArray(d.reviews))d={reviews:[]};const before=d.reviews.length;d.reviews=d.reviews.filter(x=>x.id!==id);if(d.reviews.length===before){R=d;showRevs();toast("الرأي مش موجود");return}const r=await gh("reviews.json",{method:"PUT",body:JSON.stringify({message:"admin delete review "+id,content:enc(JSON.stringify(d,null,1)),sha:j.sha,branch:"main"})});if(r.ok){R=d;showRevs();toast("تم حذف الرأي");return}if(r.status!==409&&r.status!==422)break}toast("فشل الحذف")}
 init();$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
 </script></body></html>
