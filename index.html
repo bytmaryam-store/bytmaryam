@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' https://raw.githubusercontent.com data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://raw.githubusercontent.com https://bytmaryam-reviews.onrender.com; img-src 'self' https://raw.githubusercontent.com data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b6b73">
 <title>بيت حوا | منظفات وعطور ومعطرات</title>
@@ -47,6 +47,30 @@ header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;dis
 .note{color:var(--g);font-size:12.5px;line-height:1.5;margin:0 0 6px}
 .pr{margin-top:auto;padding-top:6px;font-size:19px;font-weight:800;color:var(--m)}.pr small{font-size:13px;font-weight:600;margin-inline-start:3px}
 .askp{font-size:13.5px;font-weight:700;color:var(--g);display:inline-block}
+.revs{background:#fff;border-bottom:1px solid var(--line);padding:14px 0 12px}
+.revtop{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.revtop h3{margin:0;font-size:18px;font-weight:800}
+.ravg{font-size:13px;color:var(--g);display:flex;align-items:center;gap:5px}
+.ravg b{color:#e9a825;font-size:14px;letter-spacing:1px}
+.wrev{margin-inline-start:auto;background:var(--ml);color:var(--m);border:0;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.revlist{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.revlist::-webkit-scrollbar{display:none}
+.rcard{flex:0 0 80%;max-width:330px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.rcard .rn{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rcard .st{color:#e9a825;font-size:12.5px;letter-spacing:1px;white-space:nowrap}
+.rcard p{margin:5px 0 0;font-size:13.5px;color:#3c4a4d;line-height:1.65;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.revempty{color:var(--g);font-size:14px;padding:4px 2px}
+@media(min-width:640px){.rcard{flex:0 0 300px}}
+#rv{position:fixed;inset:0;background:#0008;display:none;z-index:70;overflow:auto}
+#rv .box{background:#fff;position:absolute;bottom:0;right:0;left:0;border-radius:20px 20px 0 0;padding:18px 16px 22px;max-width:520px;margin:auto}
+#rv h3{margin:0 0 10px;font-size:19px;font-weight:800}
+.lb{display:block;font-size:13px;font-weight:700;color:#5b6a6d;margin:10px 0 4px}
+#rv textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:16px;font-family:inherit;resize:vertical}
+.stars{display:flex;gap:6px;direction:ltr}
+.stars span{font-size:30px;line-height:1;color:#d7dee0;cursor:pointer;user-select:none}
+.stars span.on{color:#e9a825}
+.rnote{font-size:12px;color:var(--g);margin:10px 0 0;line-height:1.6}
+@media(min-width:640px){#rv .box{bottom:auto;top:50%;transform:translateY(-50%);border-radius:20px}}
 .act{margin-top:8px;display:flex;gap:6px}
 .add{flex:1;background:var(--m);color:#fff;border:0;border-radius:11px;padding:9px 6px;font-size:14.5px;font-weight:700;cursor:pointer}
 .add:active{background:var(--md)}
@@ -105,6 +129,10 @@ footer b{color:#fff;font-size:18px;display:block}
 <body>
 <header><h1 class="logo"><svg class="lg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#0b6b73"/><circle cx="50" cy="36" r="13" fill="#fff"/><path d="M24 80c2-17 12-26 26-26s24 9 26 26a48 48 0 0 1-52 0z" fill="#fff"/><path d="M33 33c0-12 8-18 18-18 9 0 17 6 17 16-6-3-13-8-17-12-3 7-9 11-18 14z" fill="#e9a825"/><circle cx="50" cy="12" r="6" fill="#e9a825"/><path d="M78 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#e9a825"/></svg>بيت <span>حوا</span></h1><button class="cartbtn" onclick="openCart()" aria-label="السلة">السلة <b id="cnt">0</b></button></header>
 <section class="hero"><h2>نضافة بيتك تبدأ من هنا</h2><p>مبيدات ومنظفات ومعطرات ومنتجات عناية بالبشرة والشعر</p></section>
+<section class="revs"><div class="in">
+<div class="revtop"><h3>آراء العملاء</h3><span class="ravg" id="ravg"></span><button class="wrev" onclick="openRev()">اكتب رأيك</button></div>
+<div class="revlist" id="revlist"><div class="revempty">جاري تحميل الآراء...</div></div>
+</div></section>
 <div class="tools"><div class="in"><div class="search"><input id="q" type="search" placeholder="ابحث عن منتج..." oninput="draw()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><div class="chips" id="chips"></div></div></div>
 <main class="in">
 <div id="products"><div class="empty">جاري التحميل...</div></div>
@@ -121,11 +149,24 @@ footer b{color:#fff;font-size:18px;display:block}
 <button class="go" onclick="send()">ابعت الطلب على واتساب</button>
 <button class="more" onclick="closeCart()">كمّل تسوق</button>
 </div></div>
+<div id="rv" onclick="if(event.target===this)closeRev()"><div class="box">
+<h3>اكتب رأيك</h3>
+<label class="lb">اسمك (هو اللي هيظهر على الموقع)</label><input id="rname" maxlength="40" placeholder="مثال: أم محمد">
+<label class="lb">تقييمك</label>
+<div class="stars" id="rstars"><span data-n="1" onclick="setStar(1)">★</span><span data-n="2" onclick="setStar(2)">★</span><span data-n="3" onclick="setStar(3)">★</span><span data-n="4" onclick="setStar(4)">★</span><span data-n="5" onclick="setStar(5)">★</span></div>
+<label class="lb">رأيك</label><textarea id="rtext" rows="3" maxlength="500" placeholder="اكتب تجربتك مع المنتجات أو التوصيل..."></textarea>
+<input id="rhp" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="go" id="rsend" onclick="sendRev()">ابعت رأيك</button>
+<button class="more" onclick="closeRev()">إلغاء</button>
+<p class="rnote">رأيك هيظهر باسم اللي كتبته. ممنوع تحط لينكات أو أرقام تليفون.</p>
+</div></div>
 <div id="pm" onclick="if(event.target===this)closeP()"><div class="pw"><button class="x" onclick="closeP()" aria-label="إغلاق">×</button>
 <div class="pimg" id="pimg"></div><div class="pinfo"><span class="pcat" id="pcat"></span><h2 id="pn"></h2><div class="pp" id="ppr"></div><p class="pd" id="pdesc"></p>
 <div class="pbar"><div class="act"><span id="pa" style="display:flex;flex:1"></span><a class="ask" id="pask" target="_blank" aria-label="اسأل على واتساب" href="#"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg></a></div></div></div></div></div>
 <script>
 const WA="201113108406",RAW="https://raw.githubusercontent.com/bytmaryam-store/bytmaryam/main/";
+const REVAPI="https://bytmaryam-reviews.onrender.com/reviews";
+let REVS=[],RSTAR=5,RT0=0;
 let CATS=[],P=[],SHOW=true;
 let C=JSON.parse(localStorage.getItem("bl2")||"{}"),F="الكل";
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -167,6 +208,31 @@ function hideP(){pm.classList.remove("on");document.body.style.overflow="";PID=0
 addEventListener("popstate",()=>{if(pm.classList.contains("on")){PH=false;hideP()}});
 addEventListener("keydown",e=>{if(e.key==="Escape")closeP()});
 let TY=null;pimg.addEventListener("touchstart",e=>{TY=e.touches[0].clientY},{passive:true});pimg.addEventListener("touchend",e=>{if(TY!==null&&e.changedTouches[0].clientY-TY>90)closeP();TY=null},{passive:true});
-load();
+
+function stars(n){n=Math.max(0,Math.min(5,Math.round(n)));return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)}
+async function loadRevs(){try{const r=await fetch(RAW+"reviews.json?t="+Date.now(),{cache:"no-store"});const d=await r.json();REVS=Array.isArray(d.reviews)?d.reviews:[]}catch(e){REVS=[]}drawRevs()}
+function drawRevs(){const el=document.getElementById("revlist"),avg=document.getElementById("ravg");if(!el)return;
+const rated=REVS.filter(x=>x.rating>0);
+if(rated.length){const a=rated.reduce((s2,x)=>s2+x.rating,0)/rated.length;avg.innerHTML="<b>"+stars(a)+"</b> "+a.toFixed(1)+" من ٥ · "+REVS.length+" رأي"}else{avg.textContent=REVS.length?REVS.length+" رأي":""}
+if(!REVS.length){el.innerHTML='<div class="revempty">لسه مفيش آراء. كن أول واحد يكتب رأيه عن المنتجات.</div>';return}
+el.innerHTML=REVS.slice(0,20).map(x=>`<div class="rcard"><div class="rn"><span>${esc(x.name)}</span><span class="st">${x.rating?stars(x.rating):""}</span></div><p>${esc(x.text)}</p></div>`).join("")}
+function openRev(){RT0=Date.now();setStar(5);document.getElementById("rv").style.display="block";document.body.style.overflow="hidden"}
+function closeRev(){document.getElementById("rv").style.display="none";document.body.style.overflow=""}
+function setStar(n){RSTAR=n;const w=document.querySelectorAll("#rstars span");for(let i=0;i<w.length;i++)w[i].className=(i<n)?"on":""}
+async function sendRev(){const nmv=document.getElementById("rname").value.trim(),tx=document.getElementById("rtext").value.trim();
+if(nmv.length<2)return alert("اكتب اسمك الأول");
+if(tx.length<3)return alert("اكتب رأيك");
+const b=document.getElementById("rsend");b.disabled=true;b.textContent="جاري الإرسال...";
+try{const r=await fetch(REVAPI,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:nmv,text:tx,rating:RSTAR,hp:document.getElementById("rhp").value,t:RT0})});
+const d=await r.json().catch(()=>({}));
+if(r.ok&&d.ok){closeRev();document.getElementById("rname").value="";document.getElementById("rtext").value="";alert("شكراً! رأيك وصل وهيظهر على الموقع خلال ٥ دقايق تقريباً.")}
+else if(d.error==="rate")alert("وصلنا آراء كتير من نفس الجهاز. جرب تاني بعد شوية.")
+else if(d.error==="links")alert("الرأي فيه لينك أو رقم، شيله وجرب تاني.")
+else if(d.error==="name"||d.error==="text")alert("الاسم أو الرأي قصير أوي.")
+else alert("مقدرناش نبعت رأيك دلوقتي. جرب تاني بعد شوية.")}catch(e){alert("مقدرناش نبعت رأيك دلوقتي. جرب تاني بعد شوية.")}
+b.disabled=false;b.textContent="ابعت رأيك"}
+try{fetch("https://bytmaryam-reviews.onrender.com/health").catch(()=>{})}catch(e){}
+
+load();loadRevs();
 </script>
 </body></html>
