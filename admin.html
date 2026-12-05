@@ -19,6 +19,39 @@ td img{width:46px;height:46px;object-fit:cover;border-radius:6px}
 #mod .b{background:#fff;max-width:480px;margin:30px auto;padding:18px;border-radius:12px}
 .box{max-width:360px;margin:60px auto;background:#fff;padding:22px;border-radius:12px}
 small{color:#666}
+.ph{display:none}
+@media(max-width:760px){
+header{padding:10px 12px;gap:6px}
+header h1{font-size:16px;line-height:1.3;gap:6px}
+header h1 svg{width:26px;height:26px}
+header a{font-size:13px;white-space:nowrap}
+.w{padding:10px 10px 26px}
+.row{gap:8px;margin:8px 0}
+.row>*{flex:1 1 100%;min-width:0}
+input,select,textarea{font-size:16px}
+button{padding:12px 14px;font-size:15px}
+.box{margin:24px 12px;max-width:none;padding:18px 16px}
+table{display:block;background:transparent;border-radius:0;overflow:visible}
+thead{display:none}
+tbody{display:block}
+tr{display:grid;grid-template-columns:52px 1fr;gap:3px 10px;align-items:center;background:#fff;border:1px solid #dbe7e8;border-radius:12px;padding:10px 12px;margin:0 0 10px}
+td{display:block;border:0;padding:0;font-size:14px;text-align:right;vertical-align:middle}
+td.img{grid-column:1;grid-row:1/3;align-self:start}
+td.img img{width:52px;height:52px;border-radius:9px;display:block}
+td.img .ph{display:flex;width:52px;height:52px;border-radius:9px;background:#eef3f4;color:#8b9b9e;align-items:center;justify-content:center;font-weight:800;font-size:19px}
+td.name{grid-column:2;grid-row:1;font-weight:700;font-size:15px;line-height:1.45}
+td.cat{grid-column:2;grid-row:2;color:#6b7b7e;font-size:13px}
+td.price,td.det,td.acts{grid-column:1/-1}
+td.price{margin-top:8px;font-weight:800;color:#0b6b73}
+td.price::before{content:"السعر: ";font-weight:700;color:#6b7b7e;font-size:12.5px}
+td.det{color:#5b6a6d;font-size:13px;line-height:1.6}
+td.det::before{content:"تفاصيل: ";color:#6b7b7e;font-weight:700;font-size:12.5px}
+td.det:empty{display:none}
+td.acts{display:flex;gap:8px;margin-top:10px}
+td.acts button{flex:1;padding:12px 0}
+#mod .b{margin:0;max-width:none;min-height:100vh;border-radius:0;padding:16px 14px 30px}
+#msg{left:10px;right:10px;bottom:10px;text-align:center}
+}
 </style></head><body>
 <header><h1 style="display:flex;align-items:center;gap:8px"><svg style="width:32px;height:32px;flex:none" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#0b6b73"/><circle cx="50" cy="36" r="13" fill="#fff"/><path d="M24 80c2-17 12-26 26-26s24 9 26 26a48 48 0 0 1-52 0z" fill="#fff"/><path d="M33 33c0-12 8-18 18-18 9 0 17 6 17 16-6-3-13-8-17-12-3 7-9 11-18 14z" fill="#e9a825"/><circle cx="50" cy="12" r="6" fill="#e9a825"/><path d="M78 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#e9a825"/></svg>إدارة منتجات بيت حوا</h1><a href="index.html" style="color:#f5b301">الموقع</a></header>
 <div id="login" class="box"><h3>دخول الإدارة</h3><input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password"><button onclick="doLogin()" style="width:100%">دخول</button><p id="lerr" style="color:#c0392b"></p></div>
@@ -64,7 +97,7 @@ async function loadData(){const r=await gh("products.json?ref=main&t="+Date.now(
 function fillCats(){const o=D.categories.map(c=>`<option>${esc(c.name)}</option>`).join("");$("mc").innerHTML=o;const v=$("fc").value;$("fc").innerHTML="<option value=''>كل الأقسام</option>"+o;$("fc").value=v}
 function show(){const q=$("fq").value.trim(),c=$("fc").value;const L=D.products.filter(p=>(!c||p.c===c)&&(!q||p.n.includes(q)));
 $("cntl").textContent=L.length+" منتج";
-$("tb").innerHTML=L.map(p=>`<tr><td>${p.img?`<img src="${RAW+esc(p.img)}">`:""}</td><td>${esc(p.n)}</td><td>${esc(p.c)}</td><td>${p.p}</td><td>${esc(p.d||"")}</td><td style="white-space:nowrap"><button class="s" onclick="openM(${p.id})">تعديل</button> <button class="d" onclick="delP(${p.id})">حذف</button></td></tr>`).join("")}
+$("tb").innerHTML=L.map(p=>`<tr><td class="img">${p.img?`<img src="${RAW+esc(p.img)}">`:`<span class="ph">${esc((p.n||"").trim().charAt(0))}</span>`}</td><td class="name">${esc(p.n)}</td><td class="cat">${esc(p.c)}</td><td class="price">${p.p}</td><td class="det">${esc(p.d||"")}</td><td class="acts" style="white-space:nowrap"><button class="s" onclick="openM(${p.id})">تعديل</button> <button class="d" onclick="delP(${p.id})">حذف</button></td></tr>`).join("")}
 async function commitData(msg){for(let i=0;i<2;i++){const r=await gh("products.json",{method:"PUT",body:JSON.stringify({message:msg,content:enc(JSON.stringify(D,null,1)),sha:SHA,branch:"main"})});if(r.ok){SHA=(await r.json()).content.sha;return true}if(r.status===409||r.status===422){const mine=D;await loadData();/* remote changed: reapply not supported */D=mine}else break}return false}
 function openM(id){EDIT=id||null;const p=id?D.products.find(x=>x.id===id):null;$("mt").textContent=p?"تعديل منتج":"إضافة منتج";$("mc").value=p?p.c:($("fc").value||D.categories[0].name);$("mn").value=p?p.n:"";$("mp").value=p?p.p:"";$("md").value=p?(p.d||""):"";$("mi").value="";$("mih").textContent=p&&p.img?"فيه صورة حالياً، اختار ملف جديد لتغييرها":"";$("mod").style.display="block"}
 function closeM(){$("mod").style.display="none"}
