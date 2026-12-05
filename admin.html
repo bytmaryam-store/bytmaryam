@@ -25,6 +25,7 @@ small{color:#666}
 <div id="setup" class="box" style="display:none"><h3>إعداد أول مرة</h3><input id="spw" type="password" placeholder="كلمة السر الجديدة"><button onclick="doSetup()" style="width:100%">حفظ</button></div>
 <div id="app" class="w" style="display:none">
 <div class="row"><input id="fq" placeholder="بحث بالاسم" oninput="show()"><select id="fc" onchange="show()"></select><button onclick="openM()">+ إضافة منتج</button><button class="s" onclick="addCat()">+ قسم جديد</button></div>
+<div class="row" style="align-items:center"><label style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #cfe3e5;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer"><input type="checkbox" id="sp" onchange="setPrices(this.checked)" style="width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:#0e7c86">إظهار الأسعار في الموقع</label><small id="sph" style="flex:2">لو قافل، الأسعار تختفي من الموقع ويظهر للعميل «السعر على واتساب». الأسعار تفضل ظاهرة هنا في لوحة التحكم.</small></div>
 <small id="cntl"></small>
 <table><thead><tr><th>صورة</th><th>الاسم</th><th>القسم</th><th>السعر</th><th>تفاصيل</th><th></th></tr></thead><tbody id="tb"></tbody></table>
 </div>
@@ -59,7 +60,7 @@ toast(r.ok?"تم الإعداد، ارجع للصفحة وادخل":"فشل: "+r
 async function doLogin(){$("lerr").textContent="";try{const k=await keyFile();if(!k)return init();
 const key0=await key($("pw").value,unb64(k.s),k.i);let t;try{t=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(k.iv)},key0,unb64(k.c)))}catch(e){$("lerr").textContent="كلمة السر غلط";return}
 TOK=t;$("pw").value="";await loadData();$("login").style.display="none";$("app").style.display="block"}catch(e){$("lerr").textContent="خطأ: "+e}}
-async function loadData(){const r=await gh("products.json?ref=main&t="+Date.now());if(!r.ok)throw new Error("load "+r.status);const j=await r.json();SHA=j.sha;D=JSON.parse(dec(j.content));fillCats();show()}
+async function loadData(){const r=await gh("products.json?ref=main&t="+Date.now());if(!r.ok)throw new Error("load "+r.status);const j=await r.json();SHA=j.sha;D=JSON.parse(dec(j.content));$("sp").checked=!(D.settings&&D.settings.showPrices===false);fillCats();show()}
 function fillCats(){const o=D.categories.map(c=>`<option>${esc(c.name)}</option>`).join("");$("mc").innerHTML=o;const v=$("fc").value;$("fc").innerHTML="<option value=''>كل الأقسام</option>"+o;$("fc").value=v}
 function show(){const q=$("fq").value.trim(),c=$("fc").value;const L=D.products.filter(p=>(!c||p.c===c)&&(!q||p.n.includes(q)));
 $("cntl").textContent=L.length+" منتج";
@@ -75,6 +76,7 @@ p.c=$("mc").value;p.n=n;p.p=pr;const d=$("md").value.trim();if(d)p.d=d;else dele
 if(!EDIT){const idx=D.products.map(x=>x.c).lastIndexOf(p.c);D.products.splice(idx+1,0,p)}
 if(await commitData((EDIT?"admin edit ":"admin add ")+p.id)){closeM();show();toast("تم الحفظ، يظهر في الموقع خلال 5 دقايق تقريباً")}else{D=JSON.parse(old);show();toast("فشل الحفظ")}}catch(e){toast("خطأ: "+e)}}
 async function delP(id){const p=D.products.find(x=>x.id===id);if(!confirm("حذف "+p.n+"؟"))return;const old=JSON.stringify(D);D.products=D.products.filter(x=>x.id!==id);if(await commitData("admin delete "+id)){show();toast("تم الحذف")}else{D=JSON.parse(old);show();toast("فشل الحذف")}}
+async function setPrices(v){D.settings=D.settings||{};D.settings.showPrices=!!v;if(await commitData("admin prices "+(v?"show":"hide"))){toast(v?"الأسعار ظاهرة في الموقع (خلال 5 دقايق تقريباً)":"الأسعار مخفية من الموقع (خلال 5 دقايق تقريباً)")}else{$("sp").checked=!v;toast("فشل الحفظ")}}
 async function addCat(){const n=(prompt("اسم القسم الجديد")||"").trim();if(!n)return;if(D.categories.some(c=>c.name===n))return toast("القسم موجود");const e=(prompt("إيموجي للقسم (اختياري)","📦")||"📦").trim();const old=JSON.stringify(D);D.categories.push({name:n,emoji:e});if(await commitData("admin add category")){fillCats();show();toast("تم إضافة القسم")}else{D=JSON.parse(old);toast("فشل")}}
 init();$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
 </script></body></html>
