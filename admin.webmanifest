@@ -1,0 +1,19 @@
+{
+  "id": "/admin.html",
+  "name": "إدارة متجر بيت حوا",
+  "short_name": "إدارة بيت حوا",
+  "description": "لوحة إدارة منتجات وأسعار متجر بيت حوا",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/admin.html",
+  "scope": "/admin.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4fafb",
+  "theme_color": "#0e7c86",
+  "icons": [
+    { "src": "icons/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
