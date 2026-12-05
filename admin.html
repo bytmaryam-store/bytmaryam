@@ -1,6 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com; img-src https://raw.githubusercontent.com data: blob:; base-uri 'none'; form-action 'none'">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com; img-src 'self' https://raw.githubusercontent.com data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>إدارة المنتجات | بيت حوا</title>
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#0e7c86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="إدارة بيت حوا">
+<link rel="apple-touch-icon" href="icons/admin-180.png">
+<link rel="icon" type="image/png" href="icons/admin-192.png">
 <style>
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f4fafb;color:#1d2b2e}
 header{background:#0e7c86;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
@@ -59,6 +67,7 @@ td.acts button{flex:1;padding:12px 0}
 <div id="app" class="w" style="display:none">
 <div class="row"><input id="fq" placeholder="بحث بالاسم" oninput="show()"><select id="fc" onchange="show()"></select><button onclick="openM()">+ إضافة منتج</button><button class="s" onclick="addCat()">+ قسم جديد</button></div>
 <div class="row" style="align-items:center"><label style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #cfe3e5;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer"><input type="checkbox" id="sp" onchange="setPrices(this.checked)" style="width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:#0e7c86">إظهار الأسعار في الموقع</label><small id="sph" style="flex:2">لو قافل، الأسعار تختفي من الموقع ويظهر للعميل «السعر على واتساب». الأسعار تفضل ظاهرة هنا في لوحة التحكم.</small></div>
+<button id="inst" class="s" style="display:none;width:100%;margin:0 0 10px" onclick="doInstall()">📲 ثبّت صفحة الإدارة على الهاتف</button>
 <small id="cntl"></small>
 <table><thead><tr><th>صورة</th><th>الاسم</th><th>القسم</th><th>السعر</th><th>تفاصيل</th><th></th></tr></thead><tbody id="tb"></tbody></table>
 </div>
@@ -111,5 +120,8 @@ if(await commitData((EDIT?"admin edit ":"admin add ")+p.id)){closeM();show();toa
 async function delP(id){const p=D.products.find(x=>x.id===id);if(!confirm("حذف "+p.n+"؟"))return;const old=JSON.stringify(D);D.products=D.products.filter(x=>x.id!==id);if(await commitData("admin delete "+id)){show();toast("تم الحذف")}else{D=JSON.parse(old);show();toast("فشل الحذف")}}
 async function setPrices(v){D.settings=D.settings||{};D.settings.showPrices=!!v;if(await commitData("admin prices "+(v?"show":"hide"))){toast(v?"الأسعار ظاهرة في الموقع (خلال 5 دقايق تقريباً)":"الأسعار مخفية من الموقع (خلال 5 دقايق تقريباً)")}else{$("sp").checked=!v;toast("فشل الحفظ")}}
 async function addCat(){const n=(prompt("اسم القسم الجديد")||"").trim();if(!n)return;if(D.categories.some(c=>c.name===n))return toast("القسم موجود");const e=(prompt("إيموجي للقسم (اختياري)","📦")||"📦").trim();const old=JSON.stringify(D);D.categories.push({name:n,emoji:e});if(await commitData("admin add category")){fillCats();show();toast("تم إضافة القسم")}else{D=JSON.parse(old);toast("فشل")}}
+let IP=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();IP=e;const b=$("inst");if(b)b.style.display="block"});addEventListener("appinstalled",()=>{const b=$("inst");if(b)b.style.display="none";toast("تم تثبيت صفحة الإدارة")});
+async function doInstall(){const b=$("inst");if(!IP){toast("افتح قائمة المتصفح واختار «إضافة إلى الشاشة الرئيسية»");return}IP.prompt();let r=null;try{r=await IP.userChoice}catch(e){}IP=null;if(b)b.style.display="none";toast(r&&r.outcome==="accepted"?"تم التثبيت":"لم يتم التثبيت")}
+if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("admin-sw.js",{scope:"./admin.html"}).catch(()=>{})})}
 init();$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
 </script></body></html>
