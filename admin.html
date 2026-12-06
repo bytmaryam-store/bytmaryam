@@ -35,6 +35,14 @@ small{color:#666}
 .rvh small{color:#6b7b7e;font-size:12px;margin-inline-start:auto}
 .rvh button{background:#c0392b;padding:6px 12px;font-size:13px}
 .rvi p{margin:6px 0 0;font-size:13.5px;color:#3c4a4d;line-height:1.7;white-space:pre-wrap}
+.rvh button.p{background:#0e7c86}
+.rvh button.p.on{background:#e9a825;color:#fff}
+.addrv{display:grid;grid-template-columns:1fr 130px auto;gap:6px;margin:10px 0 14px;align-items:start}
+.addrv input{grid-area:1/1/2/2;margin:0}
+.addrv select{grid-area:1/2/2/3;margin:0}
+.addrv textarea{grid-area:2/1/3/3;margin:0;resize:vertical}
+.addrv button{grid-area:2/3/3/4;margin:0;white-space:nowrap;background:#0e7c86}
+@media(max-width:600px){.addrv{grid-template-columns:1fr}.addrv input,.addrv select,.addrv textarea,.addrv button{grid-area:auto}}
 .ph{display:none}
 @media(max-width:760px){
 header{padding:10px 12px;gap:6px}
@@ -80,6 +88,12 @@ td.acts button{flex:1;padding:12px 0}
 <table><thead><tr><th>صورة</th><th>الاسم</th><th>القسم</th><th>السعر</th><th>تفاصيل</th><th></th></tr></thead><tbody id="tb"></tbody></table>
 <h3 style="margin:24px 0 4px;font-size:18px">آراء العملاء <small id="rvcnt"></small> <button class="s" style="padding:6px 10px;font-size:13px" onclick="loadRevs()">تحديث</button></h3>
 <small>أي رأي تحذفه بيختفي من الموقع خلال ٥ دقايق تقريباً.</small>
+<div class="addrv">
+<input id="rvn" maxlength="40" placeholder="اسم العميل زي ما كتبه">
+<select id="rvr"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+<textarea id="rvt" rows="2" maxlength="500" placeholder="نص الرأي زي ما العميل كتبه"></textarea>
+<button onclick="addRev()">إضافة رأي</button>
+</div>
 <div class="rvwrap" id="rvlist"></div>
 </div>
 <div id="mod"><div class="b"><h3 id="mt"></h3>
@@ -137,7 +151,9 @@ if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceW
 
 function rstars(n){n=Math.max(0,Math.min(5,Math.round(n||0)));return "★★★★★".slice(0,n)}
 async function loadRevs(){const el=$("rvlist");if(el)el.innerHTML="<small>جاري التحميل...</small>";try{const r=await gh("reviews.json?ref=main&t="+Date.now());if(!r.ok){if(el)el.innerHTML="<small>تعذر تحميل الآراء</small>";return}const j=await r.json();let d={reviews:[]};try{d=JSON.parse(dec(j.content))}catch(e){}if(!d||!Array.isArray(d.reviews))d={reviews:[]};R=d;showRevs()}catch(e){if(el)el.innerHTML="<small>تعذر تحميل الآراء</small>"}}
-function showRevs(){const L=R.reviews;$("rvcnt").textContent="("+L.length+")";$("rvlist").innerHTML=L.length?L.map(x=>`<div class="rvi"><div class="rvh"><b>${esc(x.name)}</b><span class="st">${rstars(x.rating)}</span><small>${esc((x.ts||"").slice(0,10))}</small><button onclick="delRev('${esc(x.id)}')">حذف</button></div><p>${esc(x.text)}</p></div>`).join(""):"<small>مفيش آراء لسه</small>"}
+function showRevs(){const L=R.reviews.slice().sort((a,b)=>((b.pin?1:0)-(a.pin?1:0))||String(b.ts||"").localeCompare(String(a.ts||"")));$("rvcnt").textContent="("+L.length+")";$("rvlist").innerHTML=L.length?L.map(x=>`<div class="rvi"><div class="rvh"><b>${esc(x.name)}</b><span class="st">${rstars(x.rating)}</span><small>${esc((x.ts||"").slice(0,10))}</small><button class="p${x.pin?" on":""}" onclick="pinRev('${esc(x.id)}')">${x.pin?"شيل التثبيت":"تثبيت"}</button><button onclick="delRev('${esc(x.id)}')">حذف</button></div><p>${esc(x.text)}</p></div>`).join(""):"<small>مفيش آراء لسه</small>"}
 async function delRev(id){if(!confirm("حذف الرأي ده؟"))return;for(let i=0;i<3;i++){const g=await gh("reviews.json?ref=main&t="+Date.now());if(!g.ok)break;const j=await g.json();let d={reviews:[]};try{d=JSON.parse(dec(j.content))}catch(e){}if(!d||!Array.isArray(d.reviews))d={reviews:[]};const before=d.reviews.length;d.reviews=d.reviews.filter(x=>x.id!==id);if(d.reviews.length===before){R=d;showRevs();toast("الرأي مش موجود");return}const r=await gh("reviews.json",{method:"PUT",body:JSON.stringify({message:"admin delete review "+id,content:enc(JSON.stringify(d,null,1)),sha:j.sha,branch:"main"})});if(r.ok){R=d;showRevs();toast("تم حذف الرأي");return}if(r.status!==409&&r.status!==422)break}toast("فشل الحذف")}
+async function pinRev(id){for(let i=0;i<3;i++){const g=await gh("reviews.json?ref=main&t="+Date.now());if(!g.ok)break;const j=await g.json();let d={reviews:[]};try{d=JSON.parse(dec(j.content))}catch(e){}if(!d||!Array.isArray(d.reviews))d={reviews:[]};const rv=d.reviews.find(x=>x.id===id);if(!rv){R=d;showRevs();toast("الرأي مش موجود");return}rv.pin=!rv.pin;const r=await gh("reviews.json",{method:"PUT",body:JSON.stringify({message:"admin pin review "+id,content:enc(JSON.stringify(d,null,1)),sha:j.sha,branch:"main"})});if(r.ok){R=d;showRevs();toast(rv.pin?"تم تثبيت الرأي فوق":"تم إلغاء التثبيت");return}if(r.status!==409&&r.status!==422)break}toast("فشل التثبيت")}
+async function addRev(){const nm=$("rvn").value.trim(),tx=$("rvt").value.trim(),rt=parseInt($("rvr").value,10)||5;if(nm.length<2)return toast("اكتب اسم العميل");if(tx.length<3)return toast("اكتب نص الرأي");const item={id:"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:nm.slice(0,40),rating:rt,text:tx.slice(0,500),ts:new Date().toISOString(),pin:false};for(let i=0;i<3;i++){const g=await gh("reviews.json?ref=main&t="+Date.now());if(!g.ok)break;const j=await g.json();let d={reviews:[]};try{d=JSON.parse(dec(j.content))}catch(e){}if(!d||!Array.isArray(d.reviews))d={reviews:[]};d.reviews.push(item);const r=await gh("reviews.json",{method:"PUT",body:JSON.stringify({message:"admin add review "+item.id,content:enc(JSON.stringify(d,null,1)),sha:j.sha,branch:"main"})});if(r.ok){R=d;$("rvn").value="";$("rvt").value="";showRevs();toast("تمت إضافة الرأي. هيظهر على الموقع خلال ٥ دقايق");return}if(r.status!==409&&r.status!==422)break}toast("فشل إضافة الرأي")}
 init();$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
 </script></body></html>
