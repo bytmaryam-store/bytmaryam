@@ -58,6 +58,7 @@ header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;dis
 .rcard{flex:0 0 80%;max-width:330px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .rcard .rn{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .rcard .st{color:#e9a825;font-size:12.5px;letter-spacing:1px;white-space:nowrap}
+.rcard.pin{border-color:#e9a825;background:#fffdf6}
 .rcard p{margin:5px 0 0;font-size:13.5px;color:#3c4a4d;line-height:1.65;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .revempty{color:var(--g);font-size:14px;padding:4px 2px}
 @media(min-width:640px){.rcard{flex:0 0 300px}}
@@ -212,10 +213,12 @@ let TY=null;pimg.addEventListener("touchstart",e=>{TY=e.touches[0].clientY},{pas
 function stars(n){n=Math.max(0,Math.min(5,Math.round(n)));return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)}
 async function loadRevs(){try{const r=await fetch(RAW+"reviews.json?t="+Date.now(),{cache:"no-store"});const d=await r.json();REVS=Array.isArray(d.reviews)?d.reviews:[]}catch(e){REVS=[]}drawRevs()}
 function drawRevs(){const el=document.getElementById("revlist"),avg=document.getElementById("ravg");if(!el)return;
+const n=REVS.length,cw=n===1?"رأي":n===2?"رأيان":n<=10?n+" آراء":n+" رأي";
+const L=REVS.slice().sort((a,b)=>((b.pin?1:0)-(a.pin?1:0))||String(b.ts||"").localeCompare(String(a.ts||"")));
 const rated=REVS.filter(x=>x.rating>0);
-if(rated.length){const a=rated.reduce((s2,x)=>s2+x.rating,0)/rated.length;avg.innerHTML="<b>"+stars(a)+"</b> "+a.toFixed(1)+" من ٥ · "+REVS.length+" رأي"}else{avg.textContent=REVS.length?REVS.length+" رأي":""}
-if(!REVS.length){el.innerHTML='<div class="revempty">لسه مفيش آراء. كن أول واحد يكتب رأيه عن المنتجات.</div>';return}
-el.innerHTML=REVS.slice(0,20).map(x=>`<div class="rcard"><div class="rn"><span>${esc(x.name)}</span><span class="st">${x.rating?stars(x.rating):""}</span></div><p>${esc(x.text)}</p></div>`).join("")}
+if(rated.length){const a=rated.reduce((s2,x)=>s2+x.rating,0)/rated.length;avg.innerHTML="<b>"+stars(a)+"</b> "+a.toFixed(1)+" من ٥ · "+cw}else{avg.textContent=n?cw:""}
+if(!n){el.innerHTML='<div class="revempty">لسه مفيش آراء. كن أول واحد يكتب رأيه عن المنتجات.</div>';return}
+el.innerHTML=L.slice(0,20).map(x=>`<div class="rcard${x.pin?" pin":""}"><div class="rn"><span>${x.pin?"📌 ":""}${esc(x.name)}</span><span class="st">${x.rating?stars(x.rating):""}</span></div><p>${esc(x.text)}</p></div>`).join("")}
 function openRev(){RT0=Date.now();setStar(5);document.getElementById("rv").style.display="block";document.body.style.overflow="hidden"}
 function closeRev(){document.getElementById("rv").style.display="none";document.body.style.overflow=""}
 function setStar(n){RSTAR=n;const w=document.querySelectorAll("#rstars span");for(let i=0;i<w.length;i++)w[i].className=(i<n)?"on":""}
