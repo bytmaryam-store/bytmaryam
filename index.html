@@ -89,6 +89,12 @@ header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;dis
 .how i{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--ml);color:var(--m);display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 32px}
 .hh{font-size:20px;font-weight:800;margin:34px 0 4px}
 footer{background:var(--md);color:#dff1f2;text-align:center;padding:22px 16px;margin-top:34px;font-size:14px}
+.instb{display:inline-block;margin-top:10px;background:transparent;color:#dff1f2;border:1px solid #6fb0b6;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;cursor:pointer}
+#iapp{position:fixed;inset:0;background:#0008;display:none;z-index:80;overflow:auto}
+#iapp .box{background:#fff;position:absolute;top:50%;transform:translateY(-50%);right:0;left:0;border-radius:20px;padding:18px 16px 20px;max-width:520px;margin:auto}
+#iapp h3{margin:0 0 10px;font-size:18px;color:var(--m)}
+#iapp ol{margin:0 0 12px;padding-inline-start:20px;font-size:14px;line-height:2}
+#iapp b{color:var(--m)}
 footer b{color:#fff;font-size:18px;display:block}
 .wa{position:fixed;left:14px;bottom:16px;width:52px;height:52px;border-radius:50%;background:#25a55a;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px #0003;z-index:25}
 .wa svg{width:28px;height:28px;fill:#fff}
@@ -143,7 +149,7 @@ footer b{color:#fff;font-size:18px;display:block}
 <h3 class="hh">إزاي تطلب؟</h3>
 <div class="how"><div><i>1</i>اختار المنتجات وضيفها للسلة</div><div><i>2</i>اكتب اسمك وعنوانك ورقم تليفونك</div><div><i>3</i>هنكلمك على واتساب نأكد الطلب</div></div>
 </main>
-<footer><b>بيت حوا</b>للطلب والاستفسار: واتساب 01113108406</footer>
+<footer><b>بيت حوا</b>للطلب والاستفسار: واتساب 01113108406<br><button class="instb" onclick="instApp()">📲 ثبّت المتجر على هاتفك</button></footer>
 <a class="wa" href="https://wa.me/201113108406" target="_blank" aria-label="واتساب"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg></a>
 <button class="bar" id="bar" onclick="openCart()"><span id="barn"></span><span id="bart"></span></button>
 <div id="cart" onclick="if(event.target===this)closeCart()"><div class="box">
@@ -163,6 +169,16 @@ footer b{color:#fff;font-size:18px;display:block}
 <button class="go" id="rsend" onclick="sendRev()">ابعت رأيك</button>
 <button class="more" onclick="closeRev()">إلغاء</button>
 <p class="rnote">رأيك هيظهر باسم اللي كتبته. ممنوع تحط لينكات أو أرقام تليفون.</p>
+</div></div>
+<div id="iapp" onclick="if(event.target===this)closeInst()"><div class="box">
+<h3>ثبّت المتجر على هاتفك</h3>
+<ol>
+<li>لو اللينك مفتوح جوه واتساب، اضغط <b>⋮</b> وبعدين <b>فتح في Chrome</b>.</li>
+<li>في Chrome اضغط <b>⋮</b> (النقط التلاتة فوق على اليمين).</li>
+<li>اختار <b>تثبيت التطبيق</b>، ولو مش موجودة اختار <b>إضافة إلى الشاشة الرئيسية</b>.</li>
+<li>الأيقونة هتنزل على شاشة هاتفك وتفتح المتجر على طول.</li>
+</ol>
+<button class="go" onclick="closeInst()">تمام</button>
 </div></div>
 <div id="pm" onclick="if(event.target===this)closeP()"><div class="pw"><button class="x" onclick="closeP()" aria-label="إغلاق">×</button>
 <div class="pimg" id="pimg"></div><div class="pinfo"><span class="pcat" id="pcat"></span><h2 id="pn"></h2><div class="pp" id="ppr"></div><p class="pd" id="pdesc"></p>
@@ -238,6 +254,10 @@ b.disabled=false;b.textContent="ابعت رأيك"}
 try{fetch("https://bytmaryam-reviews.onrender.com/health").catch(()=>{})}catch(e){}
 
 load();loadRevs();
+let DEFP=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEFP=e});
+function instApp(){if(DEFP){DEFP.prompt();try{DEFP.userChoice.then(()=>{DEFP=null})}catch(e){}return}document.getElementById("iapp").style.display="block";document.body.style.overflow="hidden"}
+function closeInst(){document.getElementById("iapp").style.display="none";document.body.style.overflow=""}
 if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("index-sw.js",{scope:"/"}).catch(()=>{})})}
 </script>
 </body></html>
