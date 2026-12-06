@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "بيت حوا | منظفات وعطور ومعطرات",
+  "short_name": "بيت حوا",
+  "description": "منظفات ومعطرات ومبيدات ومنتجات عناية بالبشرة والشعر من بيت حوا",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f8f8",
+  "theme_color": "#0b6b73",
+  "icons": [
+    { "src": "icons/store-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/store-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/store-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
